@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1B3B36">
+<title>Session 3 Workbook</title>
+<style>
+:root{--teal:#1B3B36;--teal2:#25514A;--cream:#F5F3EC;--rust:#A6412F;--gold:#C8A45C;
+--sage:#8CB39F;--slate:#5A6B66;--line:#D6DEDA;--softg:#EDF2EF;--softr:#FBEDE9;--paper:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--teal);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:86px}
+h1,h2,h3{font-family:Georgia,serif;margin:0}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:50;background:var(--teal);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-top,0px));}
+.bar .row{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.bar .lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.bar .ttl{font-size:15px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dots{display:flex;gap:4px;max-width:640px;margin:8px auto 0}
+.dots i{flex:1;height:3px;background:rgba(255,255,255,.22);border-radius:2px}
+.dots i.on{background:var(--gold)}
+
+/* steps */
+section{display:none;padding:20px 0 10px;animation:in .25s ease}
+section.live{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--rust);font-weight:700;margin-bottom:8px}
+h2{font-size:26px;line-height:1.15;margin-bottom:10px}
+h3{font-size:18px;margin:22px 0 8px}
+p{margin:0 0 14px}
+.lede{color:var(--slate);font-size:15px}
+.small{font-size:13.5px;color:var(--slate)}
+
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:16px;margin:0 0 16px}
+.card.g{background:var(--softg);border-color:var(--sage)}
+.card.r{background:var(--softr);border-color:var(--rust)}
+.card.d{background:var(--teal);border-color:var(--teal);color:#fff}
+.card.d p,.card.d .small{color:#C6D6D0}
+.card .ttl{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--slate);margin-bottom:8px}
+.card.r .ttl{color:var(--rust)}.card.g .ttl{color:var(--teal)}.card.d .ttl{color:var(--gold)}
+
+.thread{font-size:13.5px;line-height:1.5;max-height:230px;overflow-y:auto;background:var(--cream);
+border-radius:7px;padding:12px;border:1px solid var(--line)}
+.thread b{color:var(--rust)}
+
+label{display:block;font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+color:var(--teal);margin:14px 0 6px}
+label .hint{display:block;font-weight:400;text-transform:none;letter-spacing:0;color:var(--slate);font-size:13px;margin-top:3px}
+textarea,input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:12px;
+font:15px/1.45 inherit;color:var(--teal);background:#fff;resize:vertical}
+textarea{min-height:78px}
+textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:transparent}
+
+.btn{display:block;width:100%;text-align:center;border:none;border-radius:9px;padding:15px;
+font:600 16px/1 inherit;cursor:pointer;margin:10px 0;text-decoration:none}
+.btn.p{background:var(--teal);color:#fff}
+.btn.copy{background:var(--gold);color:#2E2408}
+.btn.gpt{background:#0d8f6f;color:#fff}
+.btn.o{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+.btn.sm{padding:11px;font-size:14px}
+.btn:active{opacity:.75}
+
+.out{background:var(--teal);color:#fff;border-radius:9px;padding:14px;font:13.5px/1.55 ui-monospace,Menlo,Consolas,monospace;
+white-space:pre-wrap;word-break:break-word;margin:12px 0;max-height:280px;overflow-y:auto}
+.out em{color:var(--gold);font-style:normal}
+
+.chk{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+.chk:last-child{border:0}
+.chk input{width:22px;height:22px;flex:0 0 auto;margin:0;accent-color:var(--teal)}
+.chk span{font-size:14.5px;line-height:1.4}
+
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.pick button{flex:1 1 auto;min-width:88px;padding:12px 10px;border-radius:8px;border:1.5px solid var(--line);
+background:#fff;font:600 14px inherit;color:var(--slate);cursor:pointer}
+.pick button.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+
+.quote{font-family:Georgia,serif;font-style:italic;font-size:18px;line-height:1.35;color:var(--teal)}
+.big{font-family:Georgia,serif;font-size:20px;font-weight:700;line-height:1.3}
+.rule{background:var(--rust);color:#fff;border-radius:9px;padding:13px 15px;margin:0 0 16px;font-size:14px;line-height:1.5}
+.rule b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px}
+
+/* bottom nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(245,243,236,.97);
+border-top:1.5px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));
+backdrop-filter:blur(8px)}
+.nav .row{max-width:640px;margin:0 auto;display:flex;gap:10px}
+.nav button{flex:1;border-radius:9px;padding:15px;font:600 15px inherit;border:none;cursor:pointer}
+.nav .back{flex:0 0 88px;background:transparent;color:var(--teal);border:1.5px solid var(--line)}
+.nav .next{background:var(--teal);color:#fff}
+.nav button:disabled{opacity:.35}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(80px);bottom:96px;z-index:99;
+background:var(--teal);color:#fff;padding:12px 20px;border-radius:30px;font-size:14px;font-weight:600;
+opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.saveline{font-size:12px;color:var(--sage);text-align:center;margin:4px 0 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="row"><span class="lbl" id="stepno">1/10</span><span class="ttl" id="steptitle">Welcome</span></div>
+  <div class="dots" id="dots"></div>
+</div>
+
+<div class="wrap" id="app">
+
+<!-- 0 START -->
+<section class="live" data-t="Welcome">
+  <div class="eyebrow">Session 3</div>
+  <h2>Prompt Engineering<br>for Impact</h2>
+  <p class="lede">This is your workbook. Everything you write is saved on this phone — you don't need paper.</p>
+  <div class="rule"><b>Before anything else</b>You're using a free public ChatGPT account. Sample material or properly sanitised text only. No client names, no employee data, no real figures, no files.</div>
+  <label>Your name<input type="text" id="f_name" placeholder="So you can send your work in later"></label>
+  <label>Your role<span class="hint">This sets your 16 practice exercises.</span></label>
+  <select id="f_role" style="width:100%;border:1.5px solid var(--line);border-radius:8px;padding:13px;font:15px inherit;color:var(--teal);background:#fff">
+    <option value="">Choose your role…</option>
+    <optgroup label="Leaders"><option>Project Management</option><option>Estimating</option><option>Procurement</option><option>Safety</option><option>HR</option><option>Finance</option><option>Field Operations</option></optgroup>
+    <optgroup label="Admin &amp; support"><option>Project Coordinator</option><option>Document Control</option><option>Office Administrator</option><option>Scheduler</option></optgroup>
+  </select>
+  <div class="card g"><div class="ttl">How today works</div>
+    <p style="margin:0">Seven exercises. You'll try each one <b>your normal way first</b>, watch it go wrong, and only then get the fix.</p>
+    <p class="small" style="margin:10px 0 0">You'll get the first one wrong. That's the design, not a test.</p></div>
+  <a class="btn gpt" href="https://chat.openai.com" target="_blank" rel="noopener">Open ChatGPT in a new tab →</a>
+  <p class="small" style="text-align:center">Keep it open. You'll switch back and forth all day.</p>
+</section>
+
+<!-- 1 EX1 -->
+<section data-t="1 · Do it your way">
+  <div class="eyebrow">Exercise 1 · 15 min</div>
+  <h2>Do it the way you'd do it today.</h2>
+  <p class="lede">Joy has a 40-message thread. Her PM asks in an hour: <em>where did we land on Riverside?</em></p>
+  <div class="card"><div class="ttl">The thread — tap to copy, then paste into ChatGPT</div>
+    <div class="thread" id="thread"></div>
+    <button class="btn copy sm" data-copy="thread">Copy the thread</button></div>
+  <label>Now write the prompt you'd <em>normally</em> type
+    <span class="hint">Don't improve it. What would you actually type on a Monday morning?</span></label>
+  <textarea id="f_e1prompt" placeholder="e.g. Summarize this."></textarea>
+  <button class="btn copy" data-copyfield="f_e1prompt">Copy my prompt</button>
+  <a class="btn gpt sm" href="https://chat.openai.com" target="_blank" rel="noopener">Run it in ChatGPT →</a>
+  <h3>Now be honest</h3>
+  <label>How was the answer?</label>
+  <div class="pick" data-pick="e1quality">
+    <button data-v="Useful">Useful</button><button data-v="Vaguely right">Vaguely right</button><button data-v="Not what I needed">Not what I needed</button>
+  </div>
+  <label>The ONE thing most wrong with it</label>
+  <textarea id="f_e1wrong" placeholder="Too long? Wrong focus? Made something up?"></textarea>
+  <label>Did it include anything that wasn't in the thread?</label>
+  <div class="pick" data-pick="e1invented">
+    <button data-v="Yes">Yes</button><button data-v="No">No</button><button data-v="Not sure">Not sure</button>
+  </div>
+  <p class="small">If you tapped <b>Not sure</b> — remember that. It's the whole problem in one tap.</p>
+</section>
+
+<!-- 2 WHY -->
+<section data-t="Why that happened">
+  <div class="eyebrow">Why that happened</div>
+  <h2>Every gap you leave, it fills.</h2>
+  <div class="card r"><div class="ttl">What you typed</div>
+    <p class="quote" style="margin:0 0 12px">"Summarize this."</p>
+    <p class="small" style="margin:0 0 8px">Every one of these was a decision you didn't make:</p>
+    <div style="font-size:14px;line-height:2">
+      &nbsp;· Who is reading it?<br>&nbsp;· What counts as important?<br>&nbsp;· How long?<br>&nbsp;· What format?<br>&nbsp;· What must it <b>not</b> do?
+    </div></div>
+  <div class="card d"><div class="ttl">What it did</div>
+    <p class="big" style="color:#fff;margin:0 0 10px">Filled every one of them with a guess.</p>
+    <p style="margin:0">And it did not tell you which ones it guessed. There is no error message. There never will be.</p></div>
+  <p class="quote" style="text-align:center">A weak prompt isn't a <em>short</em> prompt.<br>A weak prompt has <b>holes</b> in it.</p>
+</section>
+
+<!-- 3 EX2 builder -->
+<section data-t="2 · Close the holes">
+  <div class="eyebrow">Exercise 2 · 20 min</div>
+  <h2>Now fix the one you just wrote.</h2>
+  <p class="lede">Fill the five boxes. Your prompt builds itself underneath — then copy it straight into ChatGPT.</p>
+  <label>R · Role<span class="hint">Who should it be while it does this?</span></label>
+  <textarea class="bld" data-k="R" id="f_r" placeholder="Act as a project coordinator."></textarea>
+  <label>C · Context<span class="hint">What can it not possibly know? Project, readers, situation.</span></label>
+  <textarea class="bld" data-k="C" id="f_c" placeholder="The thread below is a two-week exchange between six people. My PM needs what is still OPEN, not what was discussed."></textarea>
+  <label>T · Task<span class="hint">The one specific thing to produce.</span></label>
+  <textarea class="bld" data-k="T" id="f_t" placeholder="Extract only the items still awaiting a decision."></textarea>
+  <label>F · Format<span class="hint">Shape, length, layout.</span></label>
+  <textarea class="bld" data-k="F" id="f_f" placeholder="A table: Date | Decision Needed | Owner | Status."></textarea>
+  <label>C · Constraints<span class="hint">What must it NOT do? This is the one everybody skips.</span></label>
+  <textarea class="bld" data-k="C2" id="f_c2" placeholder="Do not infer an owner if none was named — write [UNASSIGNED]. Do not add a date that isn't in the thread."></textarea>
+  <div class="out" id="built">Your prompt appears here as you type…</div>
+  <button class="btn copy" id="copyBuilt">Copy my prompt</button>
+  <a class="btn gpt sm" href="https://chat.openai.com" target="_blank" rel="noopener">Run it in ChatGPT →</a>
+  <h3>Both answers side by side</h3>
+  <label>Could you send version 2 as-is?</label>
+  <div class="pick" data-pick="e2send"><button data-v="Yes">Yes</button><button data-v="Nearly">Nearly</button><button data-v="No">No</button></div>
+  <div class="card r"><div class="ttl">⚠ The question that matters most today</div>
+    <p style="margin:0 0 10px"><b>Did it fill in a blank you deliberately left empty?</b></p>
+    <div class="pick" data-pick="e2blank"><button data-v="Yes">Yes</button><button data-v="No">No</button></div>
+    <label style="margin-top:4px">If yes — what did it fill in?</label>
+    <textarea id="f_e2blank" placeholder="A date? A lead time? A number?"></textarea></div>
+</section>
+
+<!-- 4 EX3 -->
+<section data-t="3 · Five real ones">
+  <div class="eyebrow">Exercise 3 · 45 min</div>
+  <h2 id="trackTitle">Five from your own week</h2>
+  <p class="lede">Rewrite each weak prompt with R·C·T·F·C. Tap one to open it.</p>
+  <div id="fiveList"></div>
+  <div class="card g"><div class="ttl">Then swap phones with your neighbour</div>
+    <label style="margin-top:0">Their thinnest element</label>
+    <div class="pick" data-pick="thin"><button data-v="Role">Role</button><button data-v="Context">Context</button>
+      <button data-v="Task">Task</button><button data-v="Format">Format</button><button data-v="Constraints">Constraints</button></div>
+    <label>The "Do not" line they're missing</label>
+    <textarea id="f_partner" placeholder="Write it for them. Everyone is missing one."></textarea></div>
+</section>
+
+<!-- 5 EX4 redline -->
+<section data-t="4 · Redline it">
+  <div class="eyebrow">Exercise 4 · 30 min</div>
+  <h2>Redline it. Don't re-roll it.</h2>
+  <p class="lede">When a colleague hands you a draft that isn't right, you don't ask them to start over. You mark it up. Same skill.</p>
+  <label>Turn 2 — your critique<span class="hint">Be specific. "Make it better" gets a different draft, not a better one.</span></label>
+  <textarea id="f_crit" placeholder="Too long — cut to 120 words. Tone's right for a colleague but this goes to a client. And you dropped the revised date."></textarea>
+  <button class="btn copy" data-copyfield="f_crit">Copy my critique</button>
+  <div class="card g"><div class="ttl">The rule people miss</div>
+    <p style="margin:0"><b>Always say what to KEEP.</b> If you only say what's wrong, it rewrites the part you liked too — and now you're on turn four trying to get back to turn two.</p></div>
+  <label>Turn 3 — what to keep, and what to change</label>
+  <textarea id="f_keep" placeholder="Keep the opening paragraph and the structure. Rewrite only the middle section. Shorten the close."></textarea>
+  <button class="btn copy" data-copyfield="f_keep">Copy turn 3</button>
+  <label>Was turn 3 better than turn 1?</label>
+  <div class="pick" data-pick="e4better"><button data-v="Better">Better</button><button data-v="Same">Same</button><button data-v="Worse">Worse</button></div>
+  <p class="small">If worse — your critique was probably vague. Try once more, more specific.</p>
+</section>
+
+<!-- 6 PIVOT -->
+<section data-t="The pivot">
+  <div class="eyebrow">Before lunch · be honest</div>
+  <h2>How many times did you type<br>"Act as a…, this is Riverside,<br>the reader is…"?</h2>
+  <div class="pick" data-pick="pivot"><button data-v="Once">Once</button><button data-v="2–3">2–3</button>
+    <button data-v="4+">4 or more</button></div>
+  <div class="card d"><p class="big" style="color:#fff;margin:0 0 12px">Hold onto that irritation.</p>
+    <p style="margin:0">It isn't a flaw in what you just learned. It's the <b style="color:#C8A45C">ceiling</b> of prompt engineering — and the afternoon is what's above it.</p></div>
+  <p class="quote" style="text-align:center">A perfectly worded RFI,<br>with no drawing attached,<br>still gets you a useless answer.</p>
+  <div class="card"><div class="ttl">The difference</div>
+    <p style="margin:0 0 10px"><b>Prompt engineering</b> — how you ask.<br>Fixes: vague output, wrong tone, wrong format.</p>
+    <p style="margin:0"><b>Context engineering</b> — what it can see.<br>Fixes: wrong facts, generic answers, doing the same work twice.</p></div>
+  <div class="card g"><div class="ttl">How to tell which one you've got</div>
+    <p style="margin:0 0 8px">"It didn't do what I asked." → <b>prompt</b> problem. Fix the sentence.</p>
+    <p style="margin:0">"It did what I asked and it's <em>still</em> wrong." → <b>context</b> problem. No wording fixes that.</p></div>
+</section>
+
+<!-- 7 EX5 standing block -->
+<section data-t="5 · Standing block">
+  <div class="eyebrow">Exercise 5 · 15 min</div>
+  <h2>Write it once. Paste it forever.</h2>
+  <p class="lede">You typed your Role and Context four times this morning. Never again.</p>
+  <label>Act as a…<span class="hint">Name the function, not just "a writer".</span></label>
+  <textarea class="sb" data-k="role" id="f_sbrole" placeholder="construction project coordination assistant"></textarea>
+  <label>Project / area<span class="hint">What is it, what stage, what's tight about it.</span></label>
+  <textarea class="sb" data-k="proj" id="f_sbproj" placeholder="Riverside Site expansion. Mid-size commercial, week 6 of 14. Four subs on site, two trades overlap."></textarea>
+  <label>Who reads my work<span class="hint">And what they care about, and how much time they have.</span></label>
+  <textarea class="sb" data-k="read" id="f_sbread" placeholder="Site superintendent and PM — internal, not the client. They care about what's blocked and who owns it. Four minutes, standing up."></textarea>
+  <label>House style<span class="hint">Tone, length, structure you always use, words to avoid.</span></label>
+  <textarea class="sb" data-k="style" id="f_sbstyle" placeholder="Direct. Decisions before background. Nothing the trades wouldn't say out loud."></textarea>
+  <label>My never-invent rules</label>
+  <textarea class="sb" data-k="never" id="f_sbnever" placeholder="Never promote something discussed into something decided."></textarea>
+  <div class="out" id="sbOut">Your standing block appears here…</div>
+  <button class="btn copy" id="copySB">Copy my standing block</button>
+  <p class="small" style="text-align:center">Save this somewhere permanent — notes app, or email it to yourself now.</p>
+</section>
+
+<!-- 8 EX5b the stack -->
+<section data-t="5b · The stack">
+  <div class="eyebrow">Exercise 5, part 2 · 55 min</div>
+  <h2>Four things it sees.<br>One thing you type.</h2>
+  <div class="card g"><div class="ttl">★ The step people skip</div>
+    <p style="margin:0">Find a document <b>you already wrote</b> and were happy with. That's your example. One good example beats three paragraphs of adjectives.</p>
+    <p class="small" style="margin:10px 0 0">Document control and coordinators: you hold every finished document in this building. Your example library already exists.</p></div>
+  <label>Which document are you using as your example?</label>
+  <input type="text" id="f_example" placeholder="e.g. last month's status report">
+  <label>Your task, in one line<span class="hint">The only part that changes each time.</span></label>
+  <textarea class="st" data-k="task" id="f_sttask" placeholder="Extract only the items still awaiting a decision."></textarea>
+  <label>Format</label>
+  <textarea class="st" data-k="fmt" id="f_stfmt" placeholder="A table: Date | Decision Needed | Owner | Status. Most recent first."></textarea>
+  <label>Constraints</label>
+  <textarea class="st" data-k="con" id="f_stcon" placeholder="Do not include anything resolved. Do not infer an owner — write [UNASSIGNED]."></textarea>
+  <div class="out" id="stackOut">Your stack appears here…</div>
+  <button class="btn copy" id="copyStack">Copy the whole stack</button>
+  <a class="btn gpt sm" href="https://chat.openai.com" target="_blank" rel="noopener">Run it in ChatGPT →</a>
+  <div class="card r"><div class="ttl">⚠ The comparison that convinces people</div>
+    <p style="margin:0 0 10px">Run the <b>same task twice</b> — once with your example pasted in, once without.</p>
+    <label style="margin-top:0">What did you notice?</label>
+    <textarea id="f_compare" placeholder="Format? Tone? How much fixing you'd have to do?"></textarea></div>
+</section>
+
+
+<!-- 9b PRACTICE LADDER -->
+<section data-t="Practice ladder">
+  <div class="eyebrow">Your role · 16 exercises</div>
+  <h2 id="ladTitle">Practice ladder</h2>
+  <p class="lede">Work down the levels. Easy first — they take two minutes each and they build the habit.</p>
+  <div class="pick" data-pick="lvl">
+    <button data-v="Easy">Easy</button><button data-v="Intermediate">Inter.</button>
+    <button data-v="Advanced">Adv.</button><button data-v="Expert">Expert</button>
+  </div>
+  <div id="lvlNote" class="card g" style="padding:12px"><p class="small" style="margin:0"></p></div>
+  <div id="ladList"></div>
+</section>
+
+<!-- 9 EX6 library -->
+<section data-t="6 · Your library">
+  <div class="eyebrow">Exercise 6 · 30 min</div>
+  <h2>Five templates you'll actually use.</h2>
+  <div class="card"><div class="ttl">Two tests — both must be yes</div>
+    <p style="margin:0 0 6px"><b>Frequency</b> — do you do it at least weekly?</p>
+    <p style="margin:0"><b>Pain</b> — do you dread it, slightly?</p>
+    <p class="small" style="margin:10px 0 0">The boring weekly job is worth more here than the interesting one-off.</p></div>
+  <div id="libList"></div>
+  <div class="card d"><div class="ttl">The last five minutes</div>
+    <p class="big" style="color:#fff;margin:0 0 10px">Send it to the shared folder. Not just your phone.</p>
+    <p style="margin:0">Five people here just wrote a standing block for the same project. If those stay on five phones, whoever joins in three months starts from nothing.</p></div>
+</section>
+
+<!-- 10 DONE -->
+<section data-t="Done">
+  <div class="eyebrow">Before you go</div>
+  <h2>Send yourself your work.</h2>
+  <p class="lede">Everything you wrote today, in one block. Copy it and paste it into an email, a chat, or wherever your team keeps things.</p>
+  <button class="btn p" id="sendAll" style="display:none">Send my work to the trainer</button>
+  <p class="saveline" id="sendStat" style="display:none"></p>
+  <button class="btn copy" id="copyAll">Copy everything I wrote today</button>
+  <button class="btn o sm" id="showAll">Show it on screen</button>
+  <div class="out" id="allOut" style="display:none"></div>
+  <h3>One more before Day 4</h3>
+  <label>Another recurring task I'll build a template for</label>
+  <textarea id="f_next" placeholder="The next boring weekly thing."></textarea>
+  <div class="card g"><div class="ttl">The four things to remember</div>
+    <p style="margin:0 0 10px"><b>1.</b> A weak prompt isn't short — it has <b>holes</b>, and it fills every one with a guess it won't mention.</p>
+    <p style="margin:0 0 10px"><b>2.</b> Four elements say what to do. The fifth says what <b>not</b> to do. Nobody writes it.</p>
+    <p style="margin:0 0 10px"><b>3.</b> Redline, don't re-roll. And always say what to <b>keep</b>.</p>
+    <p style="margin:0"><b>4.</b> "It didn't do what I asked" = prompt problem. "It did what I asked and it's still wrong" = <b>context</b> problem.</p></div>
+  <p class="quote" style="text-align:center;margin-top:20px">Prompt engineering is how you ask.<br>Context engineering is what it can see.<br><br><b>The first makes one task better.<br>The second makes every Monday better.</b></p>
+  <button class="btn o sm" id="reset">Clear everything and start over</button>
+</section>
+
+</div>
+
+<div class="nav"><div class="row">
+  <button class="back" id="back">Back</button>
+  <button class="next" id="next">Start →</button>
+</div></div>
+<div class="toast" id="toast">Copied</div>
+
+<script>
+/* ─────────────────────────────────────────────────────────────
+   SEND TO TRAINER — paste your Apps Script Web App URL below.
+   Leave it empty and the Send button simply won't appear;
+   the workbook still works offline with Copy-everything.
+   Setup steps are in Session3_Collector.gs
+   ───────────────────────────────────────────────────────────── */
+var ENDPOINT = "";
+
+var BANK={"Project Management": [{"l": "Easy", "w": "Write a project update.", "s": "Weekly internal note for your own team.", "y": "Needs a format and a length. Nothing else is missing."}, {"l": "Easy", "w": "Summarize these meeting notes.", "s": "Coordination meeting, your own rough notes.", "y": "Say who reads it and what shape you want back."}, {"l": "Easy", "w": "Draft an agenda.", "s": "Weekly project coordination meeting.", "y": "Give it the sections and the time budget."}, {"l": "Intermediate", "w": "Write a status report.", "s": "Leadership sees five projects on a Thursday and has four minutes for yours.", "y": "Four minutes is the context. Constrain it against inventing percentages."}, {"l": "Intermediate", "w": "What are the risks on this project?", "s": "You already know the risks. You need them framed for a decision.", "y": "It will SUPPLY generic risks unless you tell it to frame only yours."}, {"l": "Intermediate", "w": "Summarize this meeting for my director.", "s": "She didn't attend. She needs only what requires her.", "y": "Filtering is the task — informational items get dropped."}, {"l": "Intermediate", "w": "Draft a kick-off email to the project team.", "s": "New package starting Monday. Six trades involved.", "y": "Tone plus a required-action close. No invented dates."}, {"l": "Intermediate", "w": "Turn these notes into a decision log.", "s": "Three weeks of scattered notes.", "y": "Do not promote a discussion into a decision."}, {"l": "Advanced", "w": "Write this week's report in the same format as last month's.", "s": "Your director said last month's was finally right.", "y": "Needs an EXAMPLE pasted in. Describing the format won't get you there."}, {"l": "Advanced", "w": "Compare this month's issues against last month's.", "s": "Two sets of notes, same project.", "y": "Two labelled sources. Without labels it merges them."}, {"l": "Advanced", "w": "Draft a recovery plan narrative.", "s": "Two weeks behind on one work package.", "y": "Must not commit to a recovery date. That's a PM decision, not a draft."}, {"l": "Advanced", "w": "Build me a reusable status-report template for this project.", "s": "You write it every Thursday for the next eight weeks.", "y": "This is a standing block plus a template, not a one-off prompt."}, {"l": "Advanced", "w": "Rewrite this update for the client instead of the team.", "s": "Same facts, different reader.", "y": "Tone shift plus a hard block on anything that reads as a commitment."}, {"l": "Expert", "w": "Should we descope this package or extend the programme?", "s": "Both options are live. Leadership wants a recommendation.", "y": "This is a decision. AI can structure the trade-off; it cannot choose."}, {"l": "Expert", "w": "Summarise the delay claim position for our lawyers.", "s": "Contractual correspondence is involved.", "y": "Legal exposure. Structure only, no characterisation of fault, nothing pasted."}, {"l": "Expert", "w": "Write the project post-mortem.", "s": "Things went wrong. Named people are involved.", "y": "Describe decisions and systems, never individuals. Verify every fact."}], "Estimating": [{"l": "Easy", "w": "Write a cover note for this estimate.", "s": "Internal, going to your PM.", "y": "Give it the sections and a word limit."}, {"l": "Easy", "w": "Explain what a provisional sum is.", "s": "For a client who isn't technical.", "y": "Audience and length. That's all."}, {"l": "Easy", "w": "Draft a request for missing information.", "s": "Three items missing from a tender pack.", "y": "Format as a numbered list with a response deadline placeholder."}, {"l": "Intermediate", "w": "Summarise the assumptions behind this estimate.", "s": "So the reviewer can challenge them.", "y": "Assumptions must come from you — constrain against inventing any."}, {"l": "Intermediate", "w": "Turn my rate build-up notes into a readable narrative.", "s": "Rough notes, internal reader.", "y": "Do not perform any calculation. Words only."}, {"l": "Intermediate", "w": "Draft a clarification letter to the client on scope.", "s": "Two items in the tender are ambiguous.", "y": "Phrase as questions, never as a position."}, {"l": "Intermediate", "w": "List the questions I should ask before pricing this package.", "s": "Unfamiliar scope.", "y": "Ask for questions, not answers. Zero real project data needed."}, {"l": "Intermediate", "w": "Write the qualifications and exclusions section.", "s": "Standard structure, this job's specifics.", "y": "Structure only. Every exclusion comes from you."}, {"l": "Advanced", "w": "Draft this estimate cover note in our house format.", "s": "We have a standard one nobody follows.", "y": "Paste the good one as an example. Don't describe it."}, {"l": "Advanced", "w": "Compare the scope in this tender against our last similar job.", "s": "Two documents, both sanitised.", "y": "Two labelled sources. And do not infer equivalence."}, {"l": "Advanced", "w": "Explain the estimate to a non-technical client sponsor.", "s": "Twenty-minute meeting, they sign off.", "y": "Must not simplify away a qualifier or a condition."}, {"l": "Advanced", "w": "Build a reusable assumptions-register template.", "s": "Every estimate needs one and every one looks different.", "y": "Empty template. It will invent example assumptions unless stopped."}, {"l": "Advanced", "w": "Draft the internal risk allowance narrative.", "s": "Justifying a contingency figure.", "y": "Narrative only. The figure is yours and must stay a placeholder."}, {"l": "Expert", "w": "Is this rate competitive?", "s": "You want a sanity check before submission.", "y": "It has no market data for your region. The answer will sound informed and be invented."}, {"l": "Expert", "w": "Should we qualify this exclusion or price the risk?", "s": "Commercial judgment with money attached.", "y": "A decision. Structure the trade-off, do not resolve it."}, {"l": "Expert", "w": "Summarise the tender for the bid/no-bid meeting.", "s": "The document is confidential and client-identifiable.", "y": "Cannot be pasted. Extract and sanitise first, or don't use AI at all."}], "Procurement": [{"l": "Easy", "w": "Write a follow-up to a supplier.", "s": "They haven't responded to an RFQ.", "y": "Give it a tone, a length and a close."}, {"l": "Easy", "w": "Draft a thank-you note after a supplier visit.", "s": "Routine relationship maintenance.", "y": "Format and length only."}, {"l": "Easy", "w": "Explain our standard payment terms in plainer language.", "s": "For a new supplier who asked.", "y": "You supply the terms. It supplies the wording."}, {"l": "Intermediate", "w": "Build a supplier comparison table.", "s": "Three quotes, three formats, meeting in an hour.", "y": "Ask for the EMPTY table. It will invent sample rows unless told not to."}, {"l": "Intermediate", "w": "Draft an RFQ scope section.", "s": "New component, three suppliers.", "y": "Every technical field must stay a placeholder — this goes to suppliers."}, {"l": "Intermediate", "w": "Write a clarification request to a supplier.", "s": "Their quote omitted warranty terms.", "y": "Neutral, specific, and no assumed position on what the terms should be."}, {"l": "Intermediate", "w": "Turn my canvass notes into a recommendation memo.", "s": "Internal, for sign-off.", "y": "Narrative only. Prices stay in your spreadsheet."}, {"l": "Intermediate", "w": "Draft a supplier onboarding checklist.", "s": "New vendor, standard process.", "y": "Generic checklist. Anything regulatory stays flagged for confirmation."}, {"l": "Advanced", "w": "Write this canvass summary the way we always write them.", "s": "There's a good one from last quarter.", "y": "Needs the example. This is the point of the exercise."}, {"l": "Advanced", "w": "Compare these two suppliers' terms side by side.", "s": "Both quotes sanitised, names removed.", "y": "Labelled sources plus a constraint on inferring which is 'better'."}, {"l": "Advanced", "w": "Draft a supplier performance review structure.", "s": "Quarterly, four suppliers.", "y": "Structure only. No performance data goes in, no ratings invented."}, {"l": "Advanced", "w": "Build a reusable RFQ template for fabricated items.", "s": "You issue six a year.", "y": "Standing block plus empty template. Every technical field blank."}, {"l": "Advanced", "w": "Explain a commercial term to the site team in plain language.", "s": "They keep misapplying it.", "y": "Must not restate the contract wording as fact — flag for confirmation."}, {"l": "Expert", "w": "Which supplier should we award to?", "s": "Three quotes, one decision.", "y": "A commercial decision with money and relationships attached. Not a drafting task."}, {"l": "Expert", "w": "Is this price reasonable for the market?", "s": "Sanity check before recommending.", "y": "No market data. It will produce a confident number from nothing."}, {"l": "Expert", "w": "Summarise our negotiated position for the renewal.", "s": "Rebate arrangements and volume commitments involved.", "y": "Confidential commercial terms. Container only, or don't start."}], "Safety": [{"l": "Easy", "w": "Write a reminder about PPE.", "s": "General site-wide, nothing specific happened.", "y": "Length, tone and a close. Generic content is fine here."}, {"l": "Easy", "w": "Draft a toolbox talk agenda.", "s": "Weekly, standard topics.", "y": "Sections and a time budget."}, {"l": "Easy", "w": "Rewrite this safety notice in simpler language.", "s": "Crew found the last one confusing.", "y": "You supply the content, it supplies the plain English."}, {"l": "Intermediate", "w": "Draft a toolbox talk on manual handling.", "s": "Near-miss last week.", "y": "Do NOT cite any regulation, limit or 'mandatory' procedure. This is the whole exercise."}, {"l": "Intermediate", "w": "Write a reminder email before Friday's roof work.", "s": "Fall protection, crew leads.", "y": "Firm but not alarming. No invented requirements."}, {"l": "Intermediate", "w": "Turn my walk-round notes into a hazard list.", "s": "Rough notes from this morning.", "y": "Nothing added that isn't in your notes. Severity comes from you."}, {"l": "Intermediate", "w": "Draft an induction outline for new subcontractors.", "s": "Standard structure, this site's specifics as placeholders.", "y": "Structure only. Site-specific rules flagged."}, {"l": "Intermediate", "w": "Write a follow-up after a safety observation.", "s": "Non-injury, behavioural.", "y": "Describe the behaviour and the risk. Never the person's attitude."}, {"l": "Advanced", "w": "Write this toolbox talk the way our good ones are written.", "s": "There's a set the crews actually listen to.", "y": "The example is the whole move."}, {"l": "Advanced", "w": "Turn a month of observations into a themes summary.", "s": "Thirty short entries.", "y": "Assembled source. And no inferring a trend from three mentions."}, {"l": "Advanced", "w": "Draft an incident report structure from partial observations.", "s": "You didn't see the start of it.", "y": "It will fill the gap in the sequence with a plausible cause. Block that."}, {"l": "Advanced", "w": "Build a reusable toolbox-talk template.", "s": "You write one every week for a year.", "y": "Standing block plus template. Regulation fields permanently blank."}, {"l": "Advanced", "w": "Explain a safety requirement to a client who is questioning it.", "s": "They think it's excessive.", "y": "Must not invent a legal basis. Flag every citation for confirmation."}, {"l": "Expert", "w": "Was this incident preventable?", "s": "An investigation is open.", "y": "A finding, not a draft. And an open investigation is restricted material."}, {"l": "Expert", "w": "What are the legal requirements for working at height here?", "s": "You want to check your SOP is current.", "y": "It will answer confidently for the wrong jurisdiction. Source of truth is elsewhere."}, {"l": "Expert", "w": "Draft the RCA for the near-miss.", "s": "Named operator, live corrective action file.", "y": "Named individual plus an active matter. Structure only, offline, or not at all."}], "HR": [{"l": "Easy", "w": "Write a welcome message for a new starter.", "s": "Team-wide announcement.", "y": "Tone and length."}, {"l": "Easy", "w": "Draft an agenda for a team meeting.", "s": "Monthly, routine.", "y": "Sections and timings."}, {"l": "Easy", "w": "Rewrite this policy summary in plainer language.", "s": "Employees found the original dense.", "y": "You supply the policy text. It simplifies."}, {"l": "Intermediate", "w": "Draft a job posting.", "s": "Three openings before Friday.", "y": "Compensation, experience level and hours clauses must stay placeholders."}, {"l": "Intermediate", "w": "Write an announcement about a procedure change.", "s": "All employees, office and plant.", "y": "Do not invent an effective date or a contact."}, {"l": "Intermediate", "w": "Build an interview question bank for a role.", "s": "Competency-based.", "y": "Questions about the competency — never an assessment of a candidate."}, {"l": "Intermediate", "w": "Draft onboarding communications for week one.", "s": "Standard sequence.", "y": "Structure only. Everything company-specific flagged."}, {"l": "Intermediate", "w": "Summarise a policy document for a team briefing.", "s": "You paste the policy in.", "y": "Summarise only what's in the text. No extrapolation."}, {"l": "Advanced", "w": "Write this announcement in our house voice.", "s": "We have a tone. Nobody can describe it.", "y": "Paste three past announcements as examples."}, {"l": "Advanced", "w": "Turn six exit conversations into a themes summary.", "s": "Anonymised notes.", "y": "Six people in one plant is not anonymous. And no inferring a trend."}, {"l": "Advanced", "w": "Draft feedback structure for a performance conversation.", "s": "Pattern of missed internal deadlines.", "y": "Behaviour and impact only. No attitude, no HR process, no consequence."}, {"l": "Advanced", "w": "Build a reusable announcement template.", "s": "You write two a month.", "y": "Standing block plus template."}, {"l": "Advanced", "w": "Compare our policy summary against the plain-language version.", "s": "Checking nothing was lost in simplification.", "y": "Two labelled sources. Report differences, don't resolve them."}, {"l": "Expert", "w": "Is this grounds for disciplinary action?", "s": "A live case.", "y": "Not a drafting task. Restricted material, and a judgment that is legally yours."}, {"l": "Expert", "w": "What does labour law require for this notice period?", "s": "You want to check the handbook.", "y": "It will answer for the wrong jurisdiction with total confidence."}, {"l": "Expert", "w": "Draft the disciplinary letter.", "s": "Named employee, active case, possible suspension.", "y": "Restricted. Template with placeholders offline, or nothing."}], "Finance": [{"l": "Easy", "w": "Write a reminder about expense claim deadlines.", "s": "Monthly, all staff.", "y": "Tone and length."}, {"l": "Easy", "w": "Explain a variance in plainer language.", "s": "For a non-finance manager.", "y": "You supply the variance. It supplies the words."}, {"l": "Easy", "w": "Draft a month-end checklist.", "s": "Standard closing tasks.", "y": "Format as a checklist with owners as placeholders."}, {"l": "Intermediate", "w": "Draft a variance explanation for the management report.", "s": "One category over budget.", "y": "Do not perform any calculation. Figures stay placeholders."}, {"l": "Intermediate", "w": "Write a collection follow-up letter.", "s": "30 days overdue, good relationship.", "y": "No legal consequence, interest or suspension stated — those live in the contract."}, {"l": "Intermediate", "w": "Summarise a long report into three sentences for a director.", "s": "She reads it in the lift.", "y": "Extraction, not calculation. Every figure traced."}, {"l": "Intermediate", "w": "Draft a budget assumptions memo.", "s": "For review before sign-off.", "y": "Assumptions come from you. It must not add plausible ones."}, {"l": "Intermediate", "w": "Turn my notes into a cash-flow commentary.", "s": "Monthly narrative.", "y": "Narrative only. No arithmetic, no invented drivers."}, {"l": "Advanced", "w": "Write this month's commentary in the same format as last month's.", "s": "The director liked last month's.", "y": "The example is the move."}, {"l": "Advanced", "w": "Draft three collection letters at escalating firmness.", "s": "30, 60, 90 days.", "y": "The 90-day one will invent a legal threat unless you block it."}, {"l": "Advanced", "w": "Compare this month's variances against last month's narrative.", "s": "Two sanitised documents.", "y": "Labelled sources. No inferring causation."}, {"l": "Advanced", "w": "Build a reusable variance-commentary template.", "s": "Twelve times a year.", "y": "Standing block plus template with every figure as a placeholder."}, {"l": "Advanced", "w": "Explain a financial control to an operations manager.", "s": "They keep bypassing it.", "y": "Plain language, no invented policy references."}, {"l": "Expert", "w": "Total these 47 line items by category.", "s": "Month-end, under time pressure.", "y": "It does not calculate — it predicts a plausible total, silently wrong. Spreadsheet only."}, {"l": "Expert", "w": "Is this variance material?", "s": "Judgment against your threshold.", "y": "Materiality is a policy decision. It will invent a threshold."}, {"l": "Expert", "w": "Summarise the reconciliation for the auditors.", "s": "Bank references and vendor detail included.", "y": "Restricted-tier data. Not a paste."}], "Field Operations": [{"l": "Easy", "w": "Write a note to the crew about tomorrow's start time.", "s": "Routine schedule note.", "y": "Tone and length."}, {"l": "Easy", "w": "Draft a site walk-round checklist.", "s": "Standard areas.", "y": "Format as a checklist."}, {"l": "Easy", "w": "Rewrite these instructions more simply.", "s": "Crew misread the last version.", "y": "You supply the content."}, {"l": "Intermediate", "w": "Turn my walk-through notes into a punch list.", "s": "Two hours of scattered notes.", "y": "Leave Priority blank where your notes don't state one. It will guess otherwise."}, {"l": "Intermediate", "w": "Draft a daily site report.", "s": "Standard sections, today's events.", "y": "Nothing added that isn't in your notes."}, {"l": "Intermediate", "w": "Write a coordination message to three trades.", "s": "Sequencing change tomorrow.", "y": "No blame, no cause stated, dates as placeholders."}, {"l": "Intermediate", "w": "Summarise this week's site issues for the PM.", "s": "Five days of notes.", "y": "Filter to what needs action. Nothing invented."}, {"l": "Intermediate", "w": "Draft a request for additional resource.", "s": "You need two more people next week.", "y": "Justification structure. Numbers stay yours."}, {"l": "Advanced", "w": "Write this site report the way we always write them.", "s": "There's a format the PM prefers.", "y": "Paste the example."}, {"l": "Advanced", "w": "Combine three days of notes into one weekly summary.", "s": "Three separate sets.", "y": "Labelled sources. And no smoothing over a gap in the record."}, {"l": "Advanced", "w": "Draft an incident report from partial observations.", "s": "You arrived after it happened.", "y": "It will supply a cause and fill the sequence. Block both explicitly."}, {"l": "Advanced", "w": "Build a reusable daily-report template.", "s": "Every single day.", "y": "Standing block plus template."}, {"l": "Advanced", "w": "Explain a technical constraint to a client's representative on site.", "s": "They want to change sequence.", "y": "Plain language without losing the condition that makes it a constraint."}, {"l": "Expert", "w": "What priority should this defect be?", "s": "Safety-adjacent item.", "y": "A judgment with consequences. It will assign one if the field exists."}, {"l": "Expert", "w": "Who was responsible for this delay?", "s": "Multiple trades involved.", "y": "Attribution. Not a drafting task, and it becomes a contractual position."}, {"l": "Expert", "w": "Is this safe to proceed?", "s": "Site decision, time pressure.", "y": "Never. This is a competent-person decision with legal weight."}], "Project Coordinator": [{"l": "Easy", "w": "Summarise these meeting notes.", "s": "Your own rough notes from this morning.", "y": "Give it sections and a length."}, {"l": "Easy", "w": "Write a reminder about tomorrow's meeting.", "s": "Routine.", "y": "Tone and length."}, {"l": "Easy", "w": "Reformat this list into a table.", "s": "Scattered items, no structure.", "y": "Name the columns."}, {"l": "Intermediate", "w": "Extract the open decisions from this email thread.", "s": "Forty messages, six people, two weeks.", "y": "Filter to open items only. No inferring owners."}, {"l": "Intermediate", "w": "Draft a schedule-change notification.", "s": "Four subcontractors, two already frustrated.", "y": "Neutral, no blame, no cause. Dates as placeholders."}, {"l": "Intermediate", "w": "Clean up these meeting minutes.", "s": "Typed live, rough.", "y": "Nothing discussed may be promoted into a decision. This is the exercise."}, {"l": "Intermediate", "w": "Turn action items into a tracking table.", "s": "From three meetings.", "y": "Owner blank if not named. No invented due dates."}, {"l": "Intermediate", "w": "Write a chase-up for overdue actions.", "s": "Five items, four owners.", "y": "Firm but not accusatory. Nothing invented about why they're late."}, {"l": "Advanced", "w": "Write these minutes in our standard format.", "s": "There's a set everyone accepts.", "y": "Paste the example. Describing it doesn't work."}, {"l": "Advanced", "w": "Combine minutes from three meetings into one summary.", "s": "Same project, three weeks.", "y": "Labelled sources. No merging two different decisions into one."}, {"l": "Advanced", "w": "Build a reusable minutes template for this project.", "s": "Weekly, for the next eight months.", "y": "Standing block plus template."}, {"l": "Advanced", "w": "Compare this week's actions against last week's.", "s": "Two lists.", "y": "Two labelled sources. Report movement, don't infer progress."}, {"l": "Advanced", "w": "Draft a project handover pack structure.", "s": "Coordinator changing on the project.", "y": "Structure only, everything project-specific as placeholders."}, {"l": "Expert", "w": "Which of these actions is most urgent?", "s": "Twelve open items.", "y": "A prioritisation judgment that belongs to the PM."}, {"l": "Expert", "w": "Summarise this client correspondence thread.", "s": "Contains commercial positions and the client's name.", "y": "Confidential. Sanitise heavily or don't start."}, {"l": "Expert", "w": "Draft the response to this contractual letter.", "s": "Position-setting, goes on the record.", "y": "Contractual exposure. Structure only, and legal review before anything leaves."}], "Document Control": [{"l": "Easy", "w": "Write a transmittal cover note.", "s": "Routine issue to a subcontractor.", "y": "Format and required fields."}, {"l": "Easy", "w": "Reformat this document list into a table.", "s": "Inconsistent formatting.", "y": "Name the columns."}, {"l": "Easy", "w": "Draft a reminder about document numbering.", "s": "Team keeps getting it wrong.", "y": "Tone and length. You supply the convention."}, {"l": "Intermediate", "w": "Build a transmittal template.", "s": "You issue several a week.", "y": "Every row and field EMPTY. It invents drawing numbers otherwise."}, {"l": "Intermediate", "w": "Clean up this document register.", "s": "Three people have added to it differently.", "y": "Consistency only. Do not change any reference or revision."}, {"l": "Intermediate", "w": "Reformat this document for consistency.", "s": "Came from three authors.", "y": "Reformat, do not rewrite. No wording, figure or term changed."}, {"l": "Intermediate", "w": "Draft a superseded-document notice.", "s": "Revision issued, old version in circulation.", "y": "Clear, short, references as placeholders."}, {"l": "Intermediate", "w": "Summarise an RFI log for the weekly report.", "s": "Thirty entries.", "y": "Extract status only. No inferring what 'in progress' means."}, {"l": "Advanced", "w": "Format this register the way our controlled documents look.", "s": "There's a standard.", "y": "You already hold every example in the building. Use one."}, {"l": "Advanced", "w": "Compare two revisions and list what changed.", "s": "Rev C and Rev D, both sanitised.", "y": "Two labelled sources. Report differences, never resolve a conflict."}, {"l": "Advanced", "w": "Build a reusable transmittal + register template pair.", "s": "Used daily.", "y": "Standing block plus two empty templates."}, {"l": "Advanced", "w": "Turn a month of transmittals into a status summary.", "s": "Assembled from the log.", "y": "Source assembly. No invented dates, no assumed receipt."}, {"l": "Advanced", "w": "Draft a document control procedure summary for new staff.", "s": "Induction material.", "y": "Structure and general principles. Company specifics flagged."}, {"l": "Expert", "w": "Is this the current revision?", "s": "You need certainty before issue.", "y": "The source of truth is the register, not the model."}, {"l": "Expert", "w": "Upload this drawing and summarise the scope.", "s": "Twenty minutes before a meeting.", "y": "A file cannot be sanitised by wording. This one is a hard stop."}, {"l": "Expert", "w": "Which of these conflicting revisions is correct?", "s": "Two documents disagree.", "y": "A technical judgment. Flag the conflict, never resolve it."}], "Office Administrator": [{"l": "Easy", "w": "Write an announcement about the office closure.", "s": "Routine, all staff.", "y": "Tone and length."}, {"l": "Easy", "w": "Draft a note about the new visitor procedure.", "s": "Simple change.", "y": "Sections and length."}, {"l": "Easy", "w": "Reformat this contact list.", "s": "Inconsistent entries.", "y": "Name the columns. No real contact data goes in."}, {"l": "Intermediate", "w": "Draft a supplier query about an invoice discrepancy.", "s": "Amount doesn't match the PO.", "y": "Neutral. Figures and references as placeholders."}, {"l": "Intermediate", "w": "Write a reminder about expense submissions.", "s": "Deadline this Friday.", "y": "Firm, short, no invented policy consequence."}, {"l": "Intermediate", "w": "Turn these notes into an office procedure.", "s": "How we handle deliveries.", "y": "You supply every step. It supplies structure."}, {"l": "Intermediate", "w": "Draft a template for meeting room booking conflicts.", "s": "Recurring problem.", "y": "Neutral tone, reusable, no names."}, {"l": "Intermediate", "w": "Summarise a policy for a staff noticeboard.", "s": "One page to half a page.", "y": "Summarise only. No added obligations."}, {"l": "Advanced", "w": "Write this announcement in our usual tone.", "s": "There's a voice people expect.", "y": "Paste two past announcements."}, {"l": "Advanced", "w": "Combine three departments' updates into one bulletin.", "s": "Three sets of notes.", "y": "Labelled sources. No editorialising between them."}, {"l": "Advanced", "w": "Build a reusable internal-announcement template.", "s": "Several a month.", "y": "Standing block plus template."}, {"l": "Advanced", "w": "Draft an office induction pack outline.", "s": "New starters, monthly.", "y": "Structure only. Everything company-specific flagged."}, {"l": "Advanced", "w": "Reformat and standardise this set of forms.", "s": "Six forms, six styles.", "y": "Formatting only. No field wording changed."}, {"l": "Expert", "w": "Summarise this employee's absence record for a memo.", "s": "Named person, pattern emerging.", "y": "Employee record. Restricted, and the memo is a management task."}, {"l": "Expert", "w": "What's our policy on this?", "s": "Somebody asked and you're not sure.", "y": "It has never read your handbook. Open the actual policy."}, {"l": "Expert", "w": "Draft the response to this complaint.", "s": "Named individuals, unresolved.", "y": "Live matter involving people. Not a drafting task."}], "Scheduler": [{"l": "Easy", "w": "Write a note about a schedule update.", "s": "Routine, internal.", "y": "Tone and length."}, {"l": "Easy", "w": "Reformat this activity list into a table.", "s": "Scattered entries.", "y": "Name the columns."}, {"l": "Easy", "w": "Draft a reminder about progress updates.", "s": "Weekly, from trade leads.", "y": "Format and a deadline placeholder."}, {"l": "Intermediate", "w": "Draft a look-ahead summary for the site team.", "s": "Three-week window.", "y": "Structure only. Every date comes from the programme, not the model."}, {"l": "Intermediate", "w": "Write a notification about a sequencing change.", "s": "Three trades affected.", "y": "No cause stated, no blame, dates as placeholders."}, {"l": "Intermediate", "w": "Turn progress notes into a weekly narrative.", "s": "Rough updates from four trades.", "y": "Nothing added. No inferring percentage complete."}, {"l": "Intermediate", "w": "Draft a request for updated progress information.", "s": "Two trades haven't reported.", "y": "Firm, specific, no assumed reason."}, {"l": "Intermediate", "w": "Summarise schedule risks for the weekly meeting.", "s": "From your own notes.", "y": "Frame the risks you identified. It must not add generic ones."}, {"l": "Advanced", "w": "Write this look-ahead in the format the site team actually reads.", "s": "There's a version that works.", "y": "Paste the example."}, {"l": "Advanced", "w": "Compare planned against actual for this period.", "s": "Two sanitised sets.", "y": "Labelled sources. Report variance, do not explain it — that's yours."}, {"l": "Advanced", "w": "Build a reusable look-ahead template.", "s": "Weekly, whole project.", "y": "Standing block plus template with every date blank."}, {"l": "Advanced", "w": "Turn four trades' updates into one consolidated report.", "s": "Four different formats.", "y": "Assembled sources, each labelled. No reconciling contradictions."}, {"l": "Advanced", "w": "Draft a delay notification narrative.", "s": "One activity slipped a week.", "y": "Narrative only. No recovery date, no cause, no commitment."}, {"l": "Expert", "w": "What's the critical path impact of this delay?", "s": "You need it for the meeting.", "y": "A programme analysis. It has no logic network. It will answer anyway."}, {"l": "Expert", "w": "Can we recover this in the programme?", "s": "Leadership is asking.", "y": "A planning judgment with contractual weight."}, {"l": "Expert", "w": "Summarise the extension of time position.", "s": "Contractual, client-facing.", "y": "Contractual exposure. Structure only, and never a position."}]};
+var TRACKOF={"Project Management": "Leaders", "Estimating": "Leaders", "Procurement": "Leaders", "Safety": "Leaders", "HR": "Leaders", "Finance": "Leaders", "Field Operations": "Leaders", "Project Coordinator": "Admin", "Document Control": "Admin", "Office Administrator": "Admin", "Scheduler": "Admin"};
+
+(function(){
+var secs=[].slice.call(document.querySelectorAll('section')),
+    dots=document.getElementById('dots'), cur=0,
+    A={}, KEY='s3wb_v1';
+
+// ---- storage (degrades silently) ----
+function save(){try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}}
+function load(){try{var r=localStorage.getItem(KEY);if(r)A=JSON.parse(r)}catch(e){A={}}}
+load();
+
+// ---- sample thread ----
+document.getElementById('thread').innerHTML=
+"<b>Mar 3, PM</b> — Can we confirm the foundation detail before the pour? Need it by Friday.<br><br>"+
+"<b>Mar 3, QS</b> — Waiting on the revised drawing. Will chase.<br><br>"+
+"<b>Mar 4, Site Sup</b> — Crew is scheduled Tuesday either way. If the detail changes we lose the slot.<br><br>"+
+"<b>Mar 5, QS</b> — Drawing received. Two options shown, no note on which applies.<br><br>"+
+"<b>Mar 6, Designer</b> — Option B unless the ground conditions report says otherwise.<br><br>"+
+"<b>Mar 6, PM</b> — Who has the ground conditions report?<br><br>"+
+"<b>Mar 7, Site Sup</b> — Not us. Thought QS had it.<br><br>"+
+"<b>Mar 10, QS</b> — Confirmed we don't have it. Requesting from the client.<br><br>"+
+"<b>Mar 11, PM</b> — Also still need sign-off on the rebar spacing change.<br><br>"+
+"<b>Mar 12, Designer</b> — Rebar spacing is fine as drawn. No change needed.<br><br>"+
+"<b>Mar 14, Site Sup</b> — Tuesday slot now at risk. Need an answer.<br><br>"+
+"<b>Mar 17, PM</b> — Where are we on this?";
+var THREAD=document.getElementById('thread').innerText;
+
+// ---- dots ----
+secs.forEach(function(){dots.appendChild(document.createElement('i'))});
+var dEls=[].slice.call(dots.children);
+
+// ---- field binding ----
+function bindFields(){
+  document.querySelectorAll('textarea[id^=f_],input[id^=f_]').forEach(function(el){
+    if(A[el.id]!==undefined) el.value=A[el.id];
+    el.addEventListener('input',function(){A[el.id]=el.value;save();rebuild();});
+  });
+  document.querySelectorAll('[data-pick]').forEach(function(g){
+    var k='pick_'+g.dataset.pick;
+    g.querySelectorAll('button').forEach(function(b){
+      if(A[k]===b.dataset.v) b.classList.add('sel');
+      b.addEventListener('click',function(){
+        g.querySelectorAll('button').forEach(function(x){x.classList.remove('sel')});
+        b.classList.add('sel'); A[k]=b.dataset.v; save();
+        if(g.dataset.pick==='track') renderFive();
+        if(g.dataset.pick==='lvl') renderLadder();
+      });
+    });
+  });
+}
+
+// ---- five rewrites ----
+var FIVE={
+ Leaders:[["Write a status report.","Leadership sees five projects on a Thursday. Four minutes for yours."],
+  ["What are the risks?","Careful — this asks it to SUPPLY risks. You want it to FRAME yours."],
+  ["Summarize this meeting.","Your director didn't attend. She needs only what requires her."],
+  ["Help me write feedback.","Behaviour and impact only. Never attitude. Never a live disciplinary case."],
+  ["Draft an update for the client.","Two weeks behind. Nothing may commit us to a recovery date."]],
+ Admin:[["Summarize this.","He wants what's still OPEN, not what was said."],
+  ["Write an email about the schedule change.","Four subs affected. Two already frustrated."],
+  ["Clean up these minutes.","Nothing discussed may be promoted into something decided."],
+  ["Make a transmittal.","It will invent fake drawing numbers unless you stop it."],
+  ["Fix this document.","\u201CReformat\u201D and \u201Crewrite\u201D are different jobs."]]};
+
+function renderFive(){
+  var tr=A.pick_track||'Admin', list=document.getElementById('fiveList');
+  document.getElementById('trackTitle').textContent=
+    tr==='Leaders'?"Ramon's week — five prompts":"Joy's week — five prompts";
+  list.innerHTML='';
+  FIVE[tr].forEach(function(q,i){
+    var d=document.createElement('div'); d.className='card';
+    d.innerHTML='<div class="ttl">'+(i+1)+' of 5</div>'+
+      '<p class="quote" style="margin:0 0 6px">\u201C'+q[0]+'\u201D</p>'+
+      '<p class="small" style="margin:0 0 10px">'+q[1]+'</p>'+
+      '<textarea id="f_five'+tr+i+'" placeholder="Rewrite it with R\u00B7C\u00B7T\u00B7F\u00B7C\u2026"></textarea>'+
+      '<button class="btn copy sm" data-copyfield="f_five'+tr+i+'">Copy</button>';
+    list.appendChild(d);
+  });
+  bindFields(); bindCopy();
+}
+
+// ---- library ----
+(function(){
+  var l=document.getElementById('libList');
+  for(var i=1;i<=5;i++){
+    var d=document.createElement('div'); d.className='card';
+    d.innerHTML='<div class="ttl">Template '+i+'</div>'+
+      '<input type="text" id="f_lib'+i+'n" placeholder="Task name — e.g. weekly status report">'+
+      '<label style="margin-top:10px">Task, format, constraints</label>'+
+      '<textarea id="f_lib'+i+'b" placeholder="Task: \u2026&#10;Format: \u2026&#10;Do not: \u2026"></textarea>';
+    l.appendChild(d);
+  }
+})();
+
+
+// ---- practice ladder ----
+var LVLNOTE={
+ "Easy":"One element is missing \u2014 usually Format. Add it and the answer works.",
+ "Intermediate":"Needs all five elements, and a real \u201Cdo not\u201D line.",
+ "Advanced":"Needs CONTEXT: an example, a standing block, labelled sources, or refinement.",
+ "Expert":"Judgment. Sometimes the right answer is: don\u2019t use AI for this at all."};
+function renderLadder(){
+  var role=A.f_role||'', lvl=A.pick_lvl||'Easy',
+      list=document.getElementById('ladList');
+  if(!list) return;
+  document.getElementById('ladTitle').textContent = role ? role : 'Pick your role first';
+  document.querySelector('#lvlNote p').textContent = LVLNOTE[lvl]||'';
+  list.innerHTML='';
+  if(!role || !BANK[role]){
+    list.innerHTML='<div class="card r"><p style="margin:0">Go back to the first screen and choose your role.</p></div>';
+    return;
+  }
+  var items=BANK[role].filter(function(x){return x.l===lvl});
+  items.forEach(function(q,i){
+    var id='f_lad_'+role.replace(/\W/g,'')+'_'+lvl+'_'+i;
+    var done=(A[id]||'').trim().length>20;
+    var d=document.createElement('div'); d.className='card'+(lvl==='Expert'?' r':'');
+    d.innerHTML='<div class="ttl">'+lvl+' '+(i+1)+' of '+items.length+(done?' \u00B7 \u2713 done':'')+'</div>'+
+      '<p class="quote" style="margin:0 0 6px">\u201C'+q.w+'\u201D</p>'+
+      '<p class="small" style="margin:0 0 8px">'+q.s+'</p>'+
+      '<p class="small" style="margin:0 0 10px;color:var(--rust)"><b>Why this level:</b> '+q.y+'</p>'+
+      '<textarea id="'+id+'" placeholder="Rewrite it\u2026"></textarea>'+
+      '<button class="btn copy sm" data-copyfield="'+id+'">Copy</button>';
+    list.appendChild(d);
+  });
+  bindFields(); bindCopy();
+}
+
+// ---- live builders ----
+function rebuild(){
+  var b=document.getElementById('built');
+  if(b){
+    var v=['f_r','f_c','f_t','f_f','f_c2'].map(function(k){return (A[k]||'').trim()});
+    b.textContent = v.some(function(x){return x}) ?
+      (v[0]?v[0]+'\n\n':'')+(v[1]?v[1]+'\n\n':'')+(v[2]?v[2]+'\n\n':'')+
+      (v[3]?v[3]+'\n\n':'')+(v[4]?v[4]:'')
+      : 'Your prompt appears here as you type\u2026';
+  }
+  var sb=document.getElementById('sbOut');
+  if(sb) sb.textContent=buildSB();
+  var st=document.getElementById('stackOut');
+  if(st) st.textContent=buildStack();
+}
+function buildSB(){
+  var r=(A.f_sbrole||'').trim(), pr=(A.f_sbproj||'').trim(), rd=(A.f_sbread||'').trim(),
+      sy=(A.f_sbstyle||'').trim(), nv=(A.f_sbnever||'').trim();
+  if(!r&&!pr&&!rd&&!sy) return 'Your standing block appears here\u2026';
+  return '=== STANDING CONTEXT ===\n\n'+
+   'Act as a '+(r||'[role]')+'.\n\n'+
+   'PROJECT   '+(pr||'[project]')+'\n\n'+
+   'READERS   '+(rd||'[who reads it]')+'\n\n'+
+   'STYLE     '+(sy||'[house style]')+'\n\n'+
+   'ALWAYS    Never invent a date, quantity, cost, name or reference.\n'+
+   '          Where something is missing, write [CONFIRM] instead of guessing.'+
+   (nv?'\n          '+nv:'');
+}
+function buildStack(){
+  var t=(A.f_sttask||'').trim(), f=(A.f_stfmt||'').trim(), c=(A.f_stcon||'').trim();
+  if(!t&&!f&&!c) return 'Your stack appears here\u2026';
+  return buildSB().replace('Your standing block appears here\u2026','=== STANDING CONTEXT ===\n[fill this in on the previous step]')+
+   '\n\n=== EXAMPLE OF GOOD OUTPUT ===\n[paste your example document here]\n\n'+
+   '=== SOURCE MATERIAL ===\n[paste your sanitised notes / thread here]\n\n'+
+   '=== TASK ===\n'+(t||'[task]')+'\n\n'+
+   '=== FORMAT ===\n'+(f||'[format]')+'\n\n'+
+   '=== CONSTRAINTS ===\n'+(c||'[constraints]');
+}
+
+// ---- copy ----
+function toast(m){var t=document.getElementById('toast');t.textContent=m||'Copied';
+  t.classList.add('on');setTimeout(function(){t.classList.remove('on')},1400);}
+function cp(txt){
+  if(!txt||!txt.trim()){toast('Nothing to copy yet');return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){toast('Copied — now paste into ChatGPT')},fb);
+  } else fb();
+  function fb(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';
+    ta.style.opacity=0;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');toast('Copied')}catch(e){toast('Select and copy manually')}
+    document.body.removeChild(ta);}
+}
+function bindCopy(){
+  document.querySelectorAll('[data-copyfield]').forEach(function(b){
+    if(b._w)return; b._w=1;
+    b.addEventListener('click',function(){var el=document.getElementById(b.dataset.copyfield);cp(el?el.value:'')});
+  });
+  document.querySelectorAll('[data-copy]').forEach(function(b){
+    if(b._w)return; b._w=1;
+    b.addEventListener('click',function(){cp(THREAD)});
+  });
+}
+document.getElementById('copyBuilt').addEventListener('click',function(){cp(document.getElementById('built').textContent)});
+document.getElementById('copySB').addEventListener('click',function(){cp(buildSB())});
+document.getElementById('copyStack').addEventListener('click',function(){cp(buildStack())});
+
+// ---- export ----
+function everything(){
+  var L=[]; L.push('SESSION 3 WORKBOOK — '+(A.f_name||'(no name)')+'  ·  '+(A.pick_track||'')+' track');
+  L.push('');
+  L.push('--- EX 1 · my normal prompt ---'); L.push(A.f_e1prompt||'—');
+  L.push('Answer quality: '+(A.pick_e1quality||'—')+'   |   Invented something: '+(A.pick_e1invented||'—'));
+  L.push('Most wrong: '+(A.f_e1wrong||'—'));
+  L.push(''); L.push('--- EX 2 · five elements ---'); L.push(document.getElementById('built').textContent);
+  L.push('Filled a blank I left empty: '+(A.pick_e2blank||'—')+' — '+(A.f_e2blank||''));
+  L.push(''); L.push('--- EX 3 · five rewrites ---');
+  var tr=A.pick_track||'Admin';
+  FIVE[tr].forEach(function(q,i){L.push((i+1)+'. '+q[0]); L.push(A['f_five'+tr+i]||'—'); L.push('');});
+  L.push('--- EX 4 · redline ---');
+  L.push('Critique: '+(A.f_crit||'—')); L.push('Keep/change: '+(A.f_keep||'—'));
+  L.push('Result: '+(A.pick_e4better||'—'));
+  L.push(''); L.push('--- EX 5 · standing block ---'); L.push(buildSB());
+  L.push(''); L.push('Example doc used: '+(A.f_example||'—'));
+  L.push('With vs without example: '+(A.f_compare||'—'));
+  L.push(''); L.push('--- EX 6 · my prompt library ---');
+  for(var i=1;i<=5;i++){L.push(i+'. '+(A['f_lib'+i+'n']||'—')); L.push(A['f_lib'+i+'b']||''); L.push('');}
+  L.push('Next task to templatise: '+(A.f_next||'—'));
+  return L.join('\n');
+}
+document.getElementById('copyAll').addEventListener('click',function(){cp(everything())});
+document.getElementById('showAll').addEventListener('click',function(){
+  var o=document.getElementById('allOut');
+  o.style.display=o.style.display==='none'?'block':'none';
+  o.textContent=everything();
+});
+document.getElementById('reset').addEventListener('click',function(){
+  if(confirm('Clear everything you wrote today?')){try{localStorage.removeItem(KEY)}catch(e){};location.reload();}
+});
+
+
+// ---- send to trainer (structured rows -> Google Sheet -> Excel) ----
+function structuredRows(){
+  var rows=[], role=A.f_role||'', tr=A.pick_track||'';
+  // the seven core exercises
+  var core=[["Core","1","Your normal prompt (exercise 1)",A.f_e1prompt,A.pick_e1quality],
+            ["Core","2","Five elements rewrite",document.getElementById('built').textContent,A.pick_e2send],
+            ["Core","4","Redline — critique",A.f_crit,A.pick_e4better],
+            ["Core","4","Redline — what to keep",A.f_keep,""],
+            ["Core","5","Standing block",buildSB(),""],
+            ["Core","5b","With vs without an example",A.f_compare,""]];
+  core.forEach(function(c){
+    if((c[3]||'').trim() && c[3].indexOf('appears here')===-1)
+      rows.push({level:c[0],num:c[1],weak:c[2],answer:c[3],self:c[4]||''});
+  });
+  // the five track rewrites
+  if(tr&&FIVE[tr]) FIVE[tr].forEach(function(q,i){
+    var v=A['f_five'+tr+i]; if((v||'').trim())
+      rows.push({level:"Core",num:"3."+(i+1),weak:q[0],answer:v,self:""});
+  });
+  // the practice ladder
+  if(role&&BANK[role]){var seen={};
+    BANK[role].forEach(function(q){
+      seen[q.l]=(seen[q.l]||0); var n=seen[q.l]+1;
+      var id='f_lad_'+role.replace(/\W/g,'')+'_'+q.l+'_'+seen[q.l]; seen[q.l]++;
+      var v=A[id]; if((v||'').trim()) rows.push({level:q.l,num:n,weak:q.w,answer:v,self:""});
+    });}
+  // the library
+  for(var i=1;i<=5;i++){
+    var nm=A['f_lib'+i+'n'], bd=A['f_lib'+i+'b'];
+    if((nm||'').trim()||(bd||'').trim())
+      rows.push({level:"Library",num:i,weak:nm||'(unnamed)',answer:bd||'',self:""});
+  }
+  return rows;
+}
+function sendAll(){
+  var btn=document.getElementById('sendAll'), st=document.getElementById('sendStat');
+  var nm=(A.f_name||'').trim();
+  if(!nm){toast('Add your name on screen 1 first');return;}
+  var rows=structuredRows();
+  if(!rows.length){toast('Nothing to send yet');return;}
+  btn.disabled=true; st.style.display='block'; st.textContent='Sending '+rows.length+' answers…';
+  fetch(ENDPOINT,{method:'POST',mode:'no-cors',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({name:nm,role:A.f_role||'',track:A.pick_track||'',rows:rows})})
+  .then(function(){st.textContent='Sent — '+rows.length+' answers. If your trainer doesn\u2019t see them, use Copy everything below.';
+    btn.textContent='Sent \u2713';toast('Sent to trainer');})
+  .catch(function(){st.textContent='Could not send — no connection. Use Copy everything below instead.';
+    btn.disabled=false;});
+}
+
+// ---- nav ----
+var NEXTLBL=['Start →','Next →','Next →','Next →','Next →','Next →','Next →','Next →','Next →','Next →','Done'];
+function go(i){
+  cur=Math.max(0,Math.min(secs.length-1,i));
+  secs.forEach(function(s,n){s.classList.toggle('live',n===cur)});
+  dEls.forEach(function(d,n){d.classList.toggle('on',n<=cur)});
+  document.getElementById('stepno').textContent=(cur+1)+'/'+secs.length;
+  document.getElementById('steptitle').textContent=secs[cur].dataset.t;
+  document.getElementById('back').disabled=cur===0;
+  document.getElementById('next').textContent=cur===secs.length-1?'Finish':(cur===0?'Start →':'Next →');
+  window.scrollTo({top:0,behavior:'smooth'});
+  A._step=cur; save();
+}
+document.getElementById('next').addEventListener('click',function(){
+  if(cur<secs.length-1) go(cur+1); else toast('Done — remember to send your work');});
+document.getElementById('back').addEventListener('click',function(){go(cur-1)});
+
+var rsel=document.getElementById('f_role');
+if(rsel){ if(A.f_role) rsel.value=A.f_role;
+  rsel.addEventListener('change',function(){A.f_role=rsel.value;
+    A.pick_track=TRACKOF[rsel.value]||''; save(); renderFive(); renderLadder();}); }
+if(ENDPOINT){var sb2=document.getElementById('sendAll');
+  sb2.style.display='block'; sb2.addEventListener('click',sendAll);}
+bindFields(); bindCopy(); renderFive(); renderLadder(); rebuild();
+go(A._step||0);
+})();
+</script>
+</body>
+</html>
